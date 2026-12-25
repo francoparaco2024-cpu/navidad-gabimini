@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feliz Navidad, gabimini ✨</title>
+
+  <!-- Google Fonts: Playfair Display & Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Librería QRCode.js vía CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- Configuración personalizada de Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: "#070d1f",
+            navyDeep: "#0b1530",
+            gold: "#d4af37",
+            goldLight: "#f5e199",
+            cream: "#fdf8ed",
+            wine: "#6b1d2f",
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', "Georgia", "serif"],
+            sans: ['"Poppins"', "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Estilos globales y fondo nocturno */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: radial-gradient(circle at top center, #11224a 0%, #070d1f 55%, #040712 100%);
+      color: #f8fafc;
+      font-family: "Poppins", sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Lienzo de nieve y estrellas */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Contenido principal por encima de la nieve */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Animación suave de brillo dorado */
+    @keyframes pulseGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 8px rgba(212, 175, 55, 0.55));
+        opacity: 0.92;
+      }
+      50% {
+        filter: drop-shadow(0 0 22px rgba(245, 225, 153, 0.95));
+        opacity: 1;
+      }
+    }
+
+    .glow-tree {
+      animation: pulseGlow 3.2s ease-in-out infinite;
+    }
+
+    /* Animación de entrada */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-up {
+      animation: fadeUp 0.9s ease-out forwards;
+    }
+
+    /* Tarjetas Polaroid elegantes */
+    .polaroid {
+      background: linear-gradient(145deg, #fffdf9, #f5efe1);
+      color: #1e293b;
+      border-radius: 14px;
+      padding: 12px 12px 20px 12px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(212, 175, 55, 0.25);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .polaroid:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.6), 0 0 20px rgba(212, 175, 55, 0.35);
+    }
+
+    /* Estilos del Sobre Animado */
+    .envelope-container {
+      perspective: 1200px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .envelope {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 2.6;
+      background: linear-gradient(145deg, #f7eed6, #e8d9b5);
+      border-radius: 12px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.45);
+      cursor: pointer;
+      transition: transform 0.4s ease;
+    }
+
+    .envelope:hover {
+      transform: scale(1.02);
+    }
+
+    /* Solapa superior triangular */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 55%;
+      background: linear-gradient(180deg, #efe2bf 0%, #dfd0a6 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.3s;
+      z-index: 4;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+      box-shadow: inset 0 -4px 12px rgba(107, 29, 47, 0.12);
+    }
+
+    /* Parte inferior del bolsillo del sobre */
+    .envelope-pocket {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, #f2e6c8 0%, #e5d4aa 50%, #dfd0a4 100%);
+      clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%);
+      border-radius: 12px;
+      z-index: 3;
+    }
+
+    /* Sello de cera dorado/vino */
+    .wax-seal {
+      position: absolute;
+      top: 46%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #9b2c42 0%, #6b1d2f 65%, #470f1d 100%);
+      border: 2px solid #d4af37;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45), inset 0 0 10px rgba(245, 225, 153, 0.25);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* Estado abierto del sobre */
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope.open .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      pointer-events: none;
+    }
+
+    /* Papel de la carta que se desliza */
+    .letter-paper {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transform: translateY(-20px);
+      transition: max-height 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.7s ease 0.2s,
+        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+
+    .letter-paper.open {
+      max-height: 2200px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Tarjeta de cristal oscuro */
+    .glass-card {
+      background: rgba(11, 21, 48, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(212, 175, 55, 0.28);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Animación de cajitas de regalo */
+    .gift-box {
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .gift-box:hover {
+      transform: translateY(-5px) scale(1.03);
+      border-color: rgba(245, 225, 153, 0.8);
+      box-shadow: 0 12px 30px rgba(212, 175, 55, 0.25);
+    }
+
+    /* Botón dorado principal */
+    .btn-gold {
+      background: linear-gradient(135deg, #f5e199 0%, #d4af37 55%, #b89222 100%);
+      color: #070d1f;
+      box-shadow: 0 10px 28px rgba(212, 175, 55, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 14px 34px rgba(245, 225, 153, 0.5);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold/30 selection:text-goldLight">
+
+  <!-- Lienzo de nieve cayendo y estrellas parpadeando -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- ================= BARRA FLOTANTE DE MÚSICA ================= -->
+  <div
+    id="music-bar"
+    class="fixed top-4 right-4 left-4 sm:left-auto z-50 hidden items-center justify-between sm:justify-start gap-3 glass-card rounded-full px-4 py-2.5 max-w-sm ml-auto"
+  >
+    <div class="flex items-center gap-2.5 overflow-hidden">
+      <span id="music-indicator" class="w-2.5 h-2.5 rounded-full bg-gold shrink-0 animate-pulse"></span>
+      <div class="truncate">
+        <p class="text-[11px] font-medium text-goldLight leading-tight truncate">
+          Besos Usados
+        </p>
+        <p class="text-[10px] text-slate-300 leading-tight truncate">
+          Andrés Cepeda
+        </p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button
+        id="music-toggle-btn"
+        onclick="toggleMusic()"
+        class="px-3 py-1.5 rounded-full bg-gold/20 hover:bg-gold/35 border border-gold/50 text-goldLight text-xs font-medium transition flex items-center gap-1.5"
+        aria-label="Reproducir o pausar música"
+      >
+        <span id="music-icon">▶</span>
+        <span id="music-btn-text">Play</span>
+      </button>
+      <a
+        href="https://www.youtube.com/results?search_query=Besos+Usados+Andres+Cepeda"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="p-1.5 rounded-full bg-white/5 hover:bg-white/15 text-slate-300 hover:text-goldLight transition text-xs"
+        title="Abrir en YouTube"
+      >
+        ↗
+      </a>
+    </div>
+  </div>
+
+  <!-- Contenedor oculto para el iframe de música (YouTube embed discreto) -->
+  <div id="music-embed-wrapper" class="fixed bottom-4 left-4 z-40 hidden">
+    <div class="glass-card rounded-2xl p-2 shadow-2xl">
+      <div class="flex items-center justify-between px-2 pb-1.5">
+        <span class="text-[10px] text-goldLight uppercase tracking-wider">Reproductor</span>
+        <button onclick="hideMiniPlayer()" class="text-slate-400 hover:text-white text-xs px-1">✕</button>
+      </div>
+      <audio id="bg-audio" src="cancion.mpeg" controls autoplay loop style="width:260px; border-radius:12px;"></audio>    </div>
+  </div>
+
+  <!-- ================= 1. PANTALLA INICIAL (SPLASH) ================= -->
+  <section
+    id="splash-screen"
+    class="content-layer min-h-screen flex flex-col items-center justify-center px-6 py-12 text-center transition-opacity duration-700"
+  >
+    <p class="text-xs sm:text-sm uppercase tracking-[0.35em] text-goldLight/80 mb-3 animate-fade-up">
+      Una sorpresa especial para
+    </p>
+
+    <h1 class="font-serif text-4xl sm:text-6xl font-bold text-goldLight mb-2 tracking-wide animate-fade-up">
+      gabimini
+    </h1>
+    <p class="font-serif italic text-base sm:text-lg text-slate-300 mb-8 animate-fade-up">
+      Feliz Navidad, Gabriela ✨
+    </p>
+
+    <!-- Árbol de Navidad minimalista brillante con luces doradas (SVG) -->
+    <div class="relative w-56 h-64 sm:w-64 sm:h-72 mb-8 flex items-center justify-center glow-tree">
+      <svg viewBox="0 0 220 260" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Estrella superior -->
+        <path
+          d="M110 14 L114.5 26 L127 26 L116.8 33.5 L120.5 46 L110 38.5 L99.5 46 L103.2 33.5 L93 26 L105.5 26 Z"
+          fill="#f5e199"
+          stroke="#d4af37"
+          stroke-width="1.2"
+        />
+        <!-- Líneas minimalistas de partículas del árbol -->
+        <path
+          d="M110 42 L68 110 L92 110 L52 170 L82 170 L36 226 L184 226 L138 170 L168 170 L128 110 L152 110 Z"
+          stroke="url(#goldGrad)"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-dasharray="4 5"
+        />
+        <!-- Guirnalda curva dorada -->
+        <path
+          d="M84 96 Q110 118 136 96"
+          stroke="#f5e199"
+          stroke-width="1.5"
+          stroke-opacity="0.7"
+          fill="none"
+        />
+        <path
+          d="M66 150 Q110 180 154 150"
+          stroke="#d4af37"
+          stroke-width="1.5"
+          stroke-opacity="0.8"
+          fill="none"
+        />
+        <path
+          d="M48 205 Q110 238 172 205"
+          stroke="#f5e199"
+          stroke-width="1.5"
+          stroke-opacity="0.65"
+          fill="none"
+        />
+        <!-- Tronco -->
+        <rect x="99" y="226" width="22" height="22" rx="4" fill="#d4af37" fill-opacity="0.35" stroke="#d4af37" stroke-width="1.4" />
+        <!-- Esferas/partículas luminosas -->
+        <circle cx="110" cy="76" r="4" fill="#fff8dc" />
+        <circle cx="94" cy="108" r="3.5" fill="#d4af37" />
+        <circle cx="126" cy="112" r="4" fill="#f5e199" />
+        <circle cx="80" cy="144" r="4" fill="#fff8dc" />
+        <circle cx="112" cy="152" r="5" fill="#d4af37" />
+        <circle cx="142" cy="146" r="3.5" fill="#f5e199" />
+        <circle cx="64" cy="196" r="4.5" fill="#f5e199" />
+        <circle cx="96" cy="204" r="3.5" fill="#fff8dc" />
+        <circle cx="128" cy="198" r="4.5" fill="#d4af37" />
+        <circle cx="158" cy="206" r="3.5" fill="#fff8dc" />
+        <defs>
+          <linearGradient id="goldGrad" x1="110" y1="42" x2="110" y2="226" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#f5e199" />
+            <stop offset="1" stop-color="#d4af37" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- Botón principal -->
+    <button
+      id="open-gift-btn"
+      onclick="startExperience()"
+      class="btn-gold px-8 py-4 rounded-full font-semibold text-base sm:text-lg tracking-wide cursor-pointer"
+    >
+      Abrir mi regalo ✨
+    </button>
+
+    <p class="text-[11px] text-slate-400 mt-5">
+      Toca el botón para iniciar la música y abrir tu tarjeta
+    </p>
+  </section>
+
+  <!-- ================= CONTENIDO PRINCIPAL ================= -->
+  <main id="main-experience" class="content-layer hidden max-w-4xl mx-auto px-5 sm:px-8 pt-24 pb-20 space-y-24">
+
+    <!-- ================= 3. SECCIÓN DE SALUDO NAVIDEÑO ================= -->
+    <section class="text-center animate-fade-up">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/15 border border-gold/30 text-goldLight text-xs uppercase tracking-[0.25em] mb-6">
+        <span>24 de Diciembre</span>
+        <span>•</span>
+        <span>Para Ti</span>
+      </div>
+
+      <h2 class="font-serif text-4xl sm:text-5xl font-bold text-goldLight mb-8 leading-tight">
+        ¡Feliz Navidad!
+      </h2>
+
+      <div class="glass-card rounded-3xl p-7 sm:p-10 max-w-2xl mx-auto relative overflow-hidden">
+        <div class="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-gold/10 blur-2xl"></div>
+        <div class="absolute -bottom-10 -left-10 w-32 h-32 rounded-full bg-wine/20 blur-2xl"></div>
+
+        <p class="font-serif italic text-lg sm:text-2xl text-cream/95 leading-relaxed relative z-10">
+          “Gabriela, gracias por cada momento compartido, por tu paciencia, por las risas que alegran los días pesados y por estar siempre presente cuando más hace falta. Tenerte cerca es un regalo enorme, de corazón te deseo lo mejor, mucha paz y que todo lo bonito que das te regrese multiplicado.”
+        </p>
+
+        <div class="mt-6 flex items-center justify-center gap-3 text-gold">
+          <span class="w-12 h-px bg-gold/40"></span>
+          <span class="text-sm">✦</span>
+          <span class="w-12 h-px bg-gold/40"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 4. GALERÍA INTERACTIVA: NUESTRO AÑO ================= -->
+    <section id="galeria">
+      <div class="text-center mb-10">
+        <p class="text-xs uppercase tracking-[0.3em] text-gold/90 mb-2">Recuerdos favoritos</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-goldLight">
+          Nuestro Año ✨
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2">
+          Toca cualquier foto para verla en grande
+        </p>
+      </div>
+
+      <!-- Cuadrícula de 4 Polaroids -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl mx-auto">
+        <!-- Foto 1 -->
+        <div
+          class="polaroid -rotate-2"
+          onclick="openLightbox('foto1.jpeg', 'Celebrando juntos 💕')"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-slate-200 relative">
+            <img
+              src="foto1.jpeg"
+              alt="Foto 1 - Nuestro Año"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/0b1530/f5e199?text=Reemplaza+por%0Afoto1.jpeg';"
+            />
+          </div>
+          <p class="font-serif italic text-center text-slate-800 mt-3 text-base">
+            Celebrando juntos 💕
+          </p>
+        </div>
+
+        <!-- Foto 2 -->
+        <div
+          class="polaroid rotate-2"
+          onclick="openLightbox('foto2.jpeg', 'Mi sonrisa favorita ✨')"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-slate-200 relative">
+            <img
+              src="foto2.jpeg"
+              alt="Foto 2 - Nuestro Año"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/11224a/f5e199?text=Reemplaza+por%0Afoto2.jpeg';"
+            />
+          </div>
+          <p class="font-serif italic text-center text-slate-800 mt-3 text-base">
+            Mi sonrisa favorita ✨
+          </p>
+        </div>
+
+        <!-- Foto 3 -->
+        <div
+          class="polaroid rotate-1"
+          onclick="openLightbox('foto3.jpeg', 'Esos momentos únicos 🤍')"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-slate-200 relative">
+            <img
+              src="foto3.jpeg"
+              alt="Foto 3 - Nuestro Año"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/6b1d2f/f5e199?text=Reemplaza+por%0Afoto3.jpeg';"
+            />
+          </div>
+          <p class="font-serif italic text-center text-slate-800 mt-3 text-base">
+            Esos momentos únicos 🤍
+          </p>
+        </div>
+
+        <!-- Foto 4 -->
+        <div
+          class="polaroid -rotate-1"
+          onclick="openLightbox('foto4.jpeg', 'Siempre tú y yo 🎄')"
+        >
+          <div class="aspect-[4/5] w-full overflow-hidden rounded-lg bg-slate-200 relative">
+            <img
+              src="foto4.jpeg"
+              alt="Foto 4 - Nuestro Año"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/600x750/0b1530/d4af37?text=Reemplaza+por%0Afoto4.jpeg';"
+            />
+          </div>
+          <p class="font-serif italic text-center text-slate-800 mt-3 text-base">
+            Siempre tú y yo 🎄
+          </p>
+        </div>
+      </div>
+
+      <!-- Nota discreta para reemplazar fotos/videos fácilmente -->
+      <div class="mt-8 text-center">
+        <details class="inline-block text-left glass-card rounded-2xl px-5 py-3 text-xs text-slate-300 max-w-xl">
+          <summary class="cursor-pointer text-goldLight font-medium text-center">
+            ℹ️ ¿Cómo poner tus fotos y videos reales?
+          </summary>
+          <p class="mt-2 leading-relaxed">
+            Guarda tus imágenes en la <strong>misma carpeta</strong> que este archivo HTML con los nombres
+            <code class="text-goldLight">foto1.jpeg</code>, <code class="text-goldLight">foto2.jpeg</code>,
+            <code class="text-goldLight">foto3.jpeg</code> y <code class="text-goldLight">foto4.jpeg</code>,
+            y tus videos como <code class="text-goldLight">video1.mp4</code> y <code class="text-goldLight">video2.mov</code>.
+            Al recargar la página aparecerán automáticamente.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ================= 4.5. SECCIÓN DE VIDEOS: NUESTRO CARRETE ================= -->
+    <section id="videos" class="pt-2">
+      <div class="text-center mb-10">
+        <p class="text-xs uppercase tracking-[0.3em] text-gold/90 mb-2">Nuestros momentos en video</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-goldLight">
+          Nuestro Carrete 🎬
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2">
+          Dale play a nuestros recuerdos favoritos
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-8 max-w-3xl mx-auto">
+        <!-- Video 1 -->
+        <div class="glass-card rounded-3xl p-3.5 shadow-2xl">
+          <div class="aspect-[9/16] w-full overflow-hidden rounded-2xl bg-slate-900 relative flex items-center justify-center">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              class="w-full h-full object-cover rounded-2xl"
+              poster="https://placehold.co/540x960/0b1530/f5e199?text=Video+1%0A(video1.mp4)"
+            >
+              <source src="video1.mp4" type="video/mp4" />
+              <source src="video1.mov" type="video/quicktime" />
+              Tu navegador no soporta la reproducción de video.
+            </video>
+          </div>
+          <p class="font-serif italic text-center text-goldLight mt-3 text-base">
+            Bailando juntos 💃🕺
+          </p>
+        </div>
+
+        <!-- Video 2 -->
+        <div class="glass-card rounded-3xl p-3.5 shadow-2xl">
+          <div class="aspect-[9/16] w-full overflow-hidden rounded-2xl bg-slate-900 relative flex items-center justify-center">
+            <video
+              controls
+              playsinline
+              preload="metadata"
+              class="w-full h-full object-cover rounded-2xl"
+              poster="https://placehold.co/540x960/6b1d2f/f5e199?text=Video+2%0A(video2.mov)"
+            >
+              <source src="video2.mov" type="video/quicktime" />
+              <source src="video2.mp4" type="video/mp4" />
+              Tu navegador no soporta la reproducción de video.
+            </video>
+          </div>
+          <p class="font-serif italic text-center text-goldLight mt-3 text-base">
+            Toco toco to ✨
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 5. SOBRE DE CARTA ANIMADO ================= -->
+    <section id="carta" class="pt-4">
+      <div class="text-center mb-10">
+        <p class="text-xs uppercase tracking-[0.3em] text-gold/90 mb-2">Palabras desde el corazón</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-goldLight">
+          Una Carta de Navidad
+        </h2>
+        <p id="envelope-hint" class="text-xs sm:text-sm text-slate-300 mt-2">
+          Toca el sello para abrir tu carta
+        </p>
+      </div>
+
+      <!-- Sobre vintage interactivo -->
+      <div class="envelope-container">
+        <div id="envelope" class="envelope" onclick="toggleEnvelope()">
+          <div class="envelope-flap"></div>
+          <div class="envelope-pocket"></div>
+          <div class="wax-seal" aria-label="Abrir carta">
+            <span class="text-goldLight text-2xl">♥</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carta deslizable -->
+      <div id="letter-paper" class="letter-paper mt-6 max-w-2xl mx-auto">
+        <div class="bg-[#fdf8ed] text-[#1e293b] rounded-2xl p-5 sm:p-8 shadow-2xl border border-gold/40 relative">
+          <div class="flex items-center justify-between border-b border-gold/30 pb-2.5 mb-4">
+            <span class="text-xs uppercase tracking-[0.2em] text-wine font-medium">Para Gabriela</span>
+            <span class="text-xs font-serif text-slate-500">23/12/2026</span>
+          </div>
+
+          <p class="font-serif text-sm sm:text-base leading-6 sm:leading-7 text-slate-800 whitespace-pre-line">
+Feliz Navidad. Si este año me enseñó algo es que el amor más real no es el que nunca tropieza, sino el que sabe quedarse cuando todo pesa. Perdóname por las veces que no supe medir mis palabras, por mis silencios o por no haberte dado siempre la calma que merecías; me duele haberte fallado, incluso sin querer.
+Pero también me llena el pecho agradecerte por haber caminado este año conmigo. Por cada risa que nos salvó cuando el cansancio apretaba, por cada madrugada compartida, por las cicatrices que hoy son prueba de que no nos soltamos. Pasamos por tormentas que a cualquiera habrían roto, y aun así aquí estamos, con más verdad y más memoria.
+No te prometo un año perfecto, pero sí que sigo apostando por crecer, por sanar lo que quedó pendiente y por cuidar lo nuestro con más ternura. Que esta Navidad te abrace como tú me abrazaste cuando más lo necesité, y que lo que viene nos encuentre más fuertes, más libres y nunca más lejos.
+          </p>
+
+          <div class="mt-6 pt-3 border-t border-gold/25 flex items-center justify-between">
+            <span class="font-serif italic text-wine text-sm sm:text-base">Con todo mi cariño, siempre ♥</span>
+            <span class="text-xs text-slate-400">gabimini</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= 6. SECCIÓN FINAL DEL ÁRBOL Y 7 REGALOS ================= -->
+    <section id="deseos" class="text-center pt-4">
+      <div class="text-center mb-10">
+        <p class="text-xs uppercase tracking-[0.3em] text-gold/90 mb-2">Mis deseos para ti</p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-goldLight">
+          Toca cada regalo 🎁
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-2">
+          Cada cajita guarda un mensaje especial
+        </p>
+      </div>
+
+      <!-- 7 Cajitas de regalo interactivas -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-4xl mx-auto">
+        <!-- Regalo 1 -->
+        <button
+          onclick="revealGift(1)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer"
+        >
+          <span id="gift-icon-1" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-1" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 1
+          </span>
+          <p id="gift-msg-1" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más salidas juntos improvisadas que conviertan cualquier tarde en historia.”
+          </p>
+        </button>
+
+        <!-- Regalo 2 -->
+        <button
+          onclick="revealGift(2)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer"
+        >
+          <span id="gift-icon-2" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-2" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 2
+          </span>
+          <p id="gift-msg-2" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más abrazos largos que curen lo que las palabras no alcanzan.”
+          </p>
+        </button>
+
+        <!-- Regalo 3 -->
+        <button
+          onclick="revealGift(3)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer"
+        >
+          <span id="gift-icon-3" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-3" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 3
+          </span>
+          <p id="gift-msg-3" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más días de mirarnos y saber que valió la pena no soltarnos.”
+          </p>
+        </button>
+
+        <!-- Regalo 4 -->
+        <button
+          onclick="revealGift(4)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer"
+        >
+          <span id="gift-icon-4" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-4" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 4
+          </span>
+          <p id="gift-msg-4" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más paz en el pecho y menos peso en los hombros.”
+          </p>
+        </button>
+
+        <!-- Regalo 5 -->
+        <button
+          onclick="revealGift(5)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer"
+        >
+          <span id="gift-icon-5" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-5" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 5
+          </span>
+          <p id="gift-msg-5" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más paz en su mente y un descanso bonito para tu corazón.”
+          </p>
+        </button>
+
+        <!-- Regalo 6 -->
+        <button
+          onclick="revealGift(6)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer"
+        >
+          <span id="gift-icon-6" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-6" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 6
+          </span>
+          <p id="gift-msg-6" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más días donde la vida te trate con la misma dulzura que tu das.”
+          </p>
+        </button>
+
+        <!-- Regalo 7 (Centrado en pantallas grandes) -->
+        <button
+          onclick="revealGift(7)"
+          class="gift-box glass-card rounded-3xl p-7 text-center flex flex-col items-center justify-center min-h-[190px] cursor-pointer sm:col-span-2 lg:col-span-1 lg:col-start-2"
+        >
+          <span id="gift-icon-7" class="text-5xl mb-3 transition-transform duration-300">🎁</span>
+          <span id="gift-label-7" class="text-xs uppercase tracking-widest text-goldLight font-medium">
+            Regalo 7
+          </span>
+          <p id="gift-msg-7" class="hidden font-serif italic text-base text-cream leading-relaxed mt-2">
+            “Más mañanas ligeras con motivos reales para decir gracias a Dios por estar donde estoy.”
+          </p>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= 7. BOTÓN FINAL PARA GENERAR QR ================= -->
+    <footer class="pt-8 border-t border-gold/20 text-center space-y-5">
+      <p class="font-serif italic text-goldLight/90 text-lg">
+        Feliz Navidad, gabimini ✨
+      </p>
+
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          onclick="openQRModal()"
+          class="px-5 py-2.5 rounded-full bg-white/5 hover:bg-gold/20 border border-gold/40 text-goldLight text-xs font-medium transition cursor-pointer"
+        >
+          Generar QR de esta página
+        </button>
+        <button
+          onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          class="px-5 py-2.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 text-slate-300 text-xs transition cursor-pointer"
+        >
+          Volver arriba ↑
+        </button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ================= MODAL / LIGHTBOX DE FOTOS ================= -->
+  <div
+    id="lightbox"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4"
+    onclick="closeLightbox()"
+  >
+    <div
+      class="relative max-w-lg w-full bg-[#fdf8ed] rounded-2xl p-3 pb-5 shadow-2xl"
+      onclick="event.stopPropagation()"
+    >
+      <button
+        onclick="closeLightbox()"
+        class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-wine text-white border border-gold/70 shadow-lg flex items-center justify-center text-sm font-bold cursor-pointer"
+        aria-label="Cerrar imagen"
+      >
+        ✕
+      </button>
+      <img
+        id="lightbox-img"
+        src=""
+        alt="Vista ampliada"
+        class="w-full max-h-[70vh] object-contain rounded-xl bg-slate-900"
+      />
+      <p id="lightbox-caption" class="font-serif italic text-center text-slate-800 text-base mt-3"></p>
+    </div>
+  </div>
+
+  <!-- ================= MODAL DEL CÓDIGO QR ================= -->
+  <div
+    id="qr-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4"
+    onclick="closeQRModal()"
+  >
+    <div
+      class="glass-card rounded-3xl p-7 max-w-sm w-full text-center relative"
+      onclick="event.stopPropagation()"
+    >
+      <button
+        onclick="closeQRModal()"
+        class="absolute top-4 right-4 text-slate-400 hover:text-white text-lg cursor-pointer"
+        aria-label="Cerrar QR"
+      >
+        ✕
+      </button>
+      <h3 class="font-serif text-2xl text-goldLight font-semibold mb-1">
+        Código QR
+      </h3>
+      <p class="text-xs text-slate-300 mb-5">
+        Una vez que subas esta página a Netlify Drop o GitHub Pages, este QR abrirá tu enlace directamente.
+      </p>
+
+      <div id="qrcode-box" class="bg-white p-4 rounded-2xl inline-flex items-center justify-center mx-auto shadow-inner"></div>
+
+      <p id="qr-url-label" class="text-[10px] text-slate-400 mt-4 break-all"></p>
+
+      <button
+        onclick="downloadQR()"
+        class="btn-gold w-full mt-5 py-2.5 rounded-full text-sm font-semibold cursor-pointer"
+      >
+        Descargar QR
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= JAVASCRIPT ================= -->
+  <script>
+    // Estado del reproductor
+    let musicLoaded = false;
+    let isPlaying = false;
+    let qrInstance = null;
+
+    /**
+     * Inicia la experiencia al pulsar "Abrir mi regalo ✨"
+     */
+    function startExperience() {
+      const splash = document.getElementById("splash-screen");
+      const main = document.getElementById("main-experience");
+      const musicBar = document.getElementById("music-bar");
+
+      splash.style.opacity = "0";
+      setTimeout(() => {
+        splash.classList.add("hidden");
+        main.classList.remove("hidden");
+        musicBar.classList.remove("hidden");
+        musicBar.classList.add("flex");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 600);
+
+      // Carga el reproductor discreto de Spotify ("Besos Usados" - Andrés Cepeda)
+      loadMusicPlayer();
+    }
+
+    /**
+     * Carga el iframe de Spotify para la canción "Besos Usados" de Andrés Cepeda
+     */
+    function loadMusicPlayer() {
+      if (!musicLoaded) {
+        const iframe = document.getElementById("spotify-iframe");
+        // Track de Spotify: Besos Usados - Andrés Cepeda
+        iframe.src = "https://open.spotify.com/embed/track/2B4y0C55e0g5mK1eK2gQ7z?utm_source=generator&theme=0";
+        musicLoaded = true;
+      }
+      isPlaying = true;
+      updateMusicUI();
+      document.getElementById("music-embed-wrapper").classList.remove("hidden");
+    }
+
+    /**
+     * Muestra/oculta el reproductor de música desde la barra flotante
+     */
+    function toggleMusic() {
+  const audio = document.getElementById("bg-audio");
+  const wrapper = document.getElementById("music-embed-wrapper");
+  if (!audio) return;
+
+  if (audio.paused) {
+    if (wrapper) wrapper.classList.remove("hidden");
+    audio.play().catch(() => {});
+    isPlaying = true;
+  } else {
+    audio.pause();
+    isPlaying = false;
+  }
+  updateMusicUI();
+}
+    function hideMiniPlayer() {
+      document.getElementById("music-embed-wrapper").classList.add("hidden");
+      isPlaying = false;
+      updateMusicUI();
+    }
+
+    function updateMusicUI() {
+      const icon = document.getElementById("music-icon");
+      const text = document.getElementById("music-btn-text");
+      const indicator = document.getElementById("music-indicator");
+
+      if (isPlaying) {
+        icon.textContent = "❚❚";
+        text.textContent = "Pausa";
+        indicator.classList.add("animate-pulse");
+      } else {
+        icon.textContent = "▶";
+        text.textContent = "Play";
+        indicator.classList.remove("animate-pulse");
+      }
+    }
+
+    /**
+     * Abre o cierra el sobre de la carta con animación
+     */
+    function toggleEnvelope() {
+      const envelope = document.getElementById("envelope");
+      const letter = document.getElementById("letter-paper");
+      const hint = document.getElementById("envelope-hint");
+
+      const isOpen = envelope.classList.toggle("open");
+      letter.classList.toggle("open");
+
+      if (isOpen) {
+        hint.textContent = "Toca el sobre para cerrarlo";
+        setTimeout(() => {
+          letter.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 350);
+      } else {
+        hint.textContent = "Toca el sello para abrir tu carta";
+      }
+    }
+
+    /**
+     * Revela el mensaje sorpresa de cada cajita de regalo
+     */
+    function revealGift(number) {
+      const icon = document.getElementById(`gift-icon-${number}`);
+      const label = document.getElementById(`gift-label-${number}`);
+      const msg = document.getElementById(`gift-msg-${number}`);
+
+      icon.textContent = "✨";
+      icon.classList.add("scale-110");
+      label.classList.add("hidden");
+      msg.classList.remove("hidden");
+      msg.classList.add("animate-fade-up");
+    }
+
+    /**
+     * Modal / Lightbox para ver fotos en grande
+     */
+    function openLightbox(src, caption) {
+      const lightbox = document.getElementById("lightbox");
+      const img = document.getElementById("lightbox-img");
+      const cap = document.getElementById("lightbox-caption");
+
+      img.src = src;
+      img.onerror = function () {
+        this.onerror = null;
+        this.src = "https://placehold.co/600x750/0b1530/f5e199?text=Foto+no+encontrada";
+      };
+      cap.textContent = caption;
+
+      lightbox.classList.remove("hidden");
+      lightbox.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const lightbox = document.getElementById("lightbox");
+      lightbox.classList.add("hidden");
+      lightbox.classList.remove("flex");
+    }
+
+    /**
+     * Modal generador de código QR usando qrcode.js
+     */
+    function openQRModal() {
+      const modal = document.getElementById("qr-modal");
+      const box = document.getElementById("qrcode-box");
+      const urlLabel = document.getElementById("qr-url-label");
+      const currentUrl = window.location.href;
+
+      box.innerHTML = "";
+      urlLabel.textContent = currentUrl;
+
+      qrInstance = new QRCode(box, {
+        text: currentUrl,
+        width: 190,
+        height: 190,
+        colorDark: "#070d1f",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel.H,
+      });
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeQRModal() {
+      const modal = document.getElementById("qr-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function downloadQR() {
+      const canvas = document.querySelector("#qrcode-box canvas");
+      if (!canvas) return;
+      const link = document.createElement("a");
+      link.download = "QR-Navidad-gabimini.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    /**
+     * Efecto de nieve cayendo suavemente y estrellas parpadeando (Canvas)
+     */
+    (function initSnowAndStars() {
+      const canvas = document.getElementById("snow-canvas");
+      const ctx = canvas.getContext("2d");
+
+      let width = 0;
+      let height = 0;
+      const snowflakes = [];
+      const stars = [];
+
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+
+      window.addEventListener("resize", resize);
+      resize();
+
+      // Crear copos de nieve
+      for (let i = 0; i < 65; i++) {
+        snowflakes.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.4 + 0.8,
+          speedY: Math.random() * 0.65 + 0.25,
+          speedX: (Math.random() - 0.5) * 0.35,
+          opacity: Math.random() * 0.65 + 0.25,
+        });
+      }
+
+      // Crear estrellas parpadeantes
+      for (let i = 0; i < 45; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height * 0.85,
+          r: Math.random() * 1.4 + 0.5,
+          alpha: Math.random(),
+          delta: (Math.random() * 0.015 + 0.005) * (Math.random() < 0.5 ? 1 : -1),
+        });
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Dibujar estrellas
+        stars.forEach((s) => {
+          s.alpha += s.delta;
+          if (s.alpha <= 0.1 || s.alpha >= 1) s.delta *= -1;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 225, 153, ${s.alpha.toFixed(2)})`;
+          ctx.fill();
+        });
+
+        // Dibujar nieve
+        snowflakes.forEach((f) => {
+          f.y += f.speedY;
+          f.x += f.speedX;
+
+          if (f.y > height + 5) {
+            f.y = -5;
+            f.x = Math.random() * width;
+          }
+          if (f.x > width + 5) f.x = -5;
+          if (f.x < -5) f.x = width + 5;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.opacity})`;
+          ctx.fill();
+        });
+
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener("load", animate);
+    })();
+  </script>
+</body>
+</html>
